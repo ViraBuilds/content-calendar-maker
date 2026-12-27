@@ -101,3 +101,12 @@ If this saved you a subscription, donations are appreciated.
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+## Screenshots
+
+Live demo renders (via microlink.io):
+
+![Content Calendar Maker desktop](https://api.microlink.io/?url=https%3A%2F%2Fvirabuilds.github.io%2Fcontent-calendar-maker%2F&screenshot=true&meta=false&embed=screenshot.url&viewport.width=1280&viewport.height=800)
+
+![Content Calendar Maker mobile](https://api.microlink.io/?url=https%3A%2F%2Fvirabuilds.github.io%2Fcontent-calendar-maker%2F&screenshot=true&meta=false&embed=screenshot.url&viewport.width=390&viewport.height=844&viewport.isMobile=true)
+
