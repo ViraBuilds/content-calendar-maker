@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Calendar Maker - Free Browser Month Planner</title>
+<meta name="description" content="A free, private, browser-based month planner for social content. Plans posts only: no auto-publishing, no account connections, all data stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='3' width='20' height='19' rx='3' fill='%234f46e5'/%3E%3Crect x='2' y='3' width='20' height='6' rx='3' fill='%233730a3'/%3E%3Crect x='6' y='12' width='4' height='4' rx='1' fill='white'/%3E%3Crect x='13' y='12' width='4' height='4' rx='1' fill='%23c7d2fe'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28"><rect x="2" y="3" width="20" height="19" rx="3" fill="#4f46e5"/><rect x="2" y="3" width="20" height="6" rx="3" fill="#3730a3"/><rect x="6" y="12" width="4" height="4" rx="1" fill="#ffffff"/><rect x="13" y="12" width="4" height="4" rx="1" fill="#c7d2fe"/></svg>
+      </span>
+      <div>
+        <h1>Content Calendar Maker</h1>
+        <p class="tagline">Free browser month planner - it plans, it does not auto-publish</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="newPostBtn" class="btn btn-primary">New post</button>
+      <button type="button" id="printBtn" class="btn">Print</button>
+    </div>
+  </div>
+  <div class="sample-banner" id="sampleBanner" hidden>
+    <p><strong>Sample data is preloaded</strong> so the calendar is not empty: a small salon and cafe plan for the visible month. Every sample post is labelled and it is easy to remove.</p>
+    <div class="banner-actions">
+      <button type="button" id="clearSampleBtn" class="btn btn-small">Clear sample posts</button>
+      <button type="button" id="dismissSampleBtn" class="btn btn-small btn-ghost">Dismiss notice</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="toolbar no-print" aria-label="Calendar controls">
+    <div class="toolbar-row">
+      <div class="view-toggle" role="group" aria-label="Choose view">
+        <button type="button" id="monthViewBtn" class="btn btn-toggle" aria-pressed="true">Month</button>
+        <button type="button" id="listViewBtn" class="btn btn-toggle" aria-pressed="false">List</button>
+      </div>
+      <div class="month-nav">
+        <button type="button" id="prevMonthBtn" class="icon-btn" aria-label="Previous month">&lsaquo;</button>
+        <h2 id="monthLabel" class="month-label">Loading...</h2>
+        <button type="button" id="nextMonthBtn" class="icon-btn" aria-label="Next month">&rsaquo;</button>
+        <button type="button" id="todayBtn" class="btn btn-small">Today</button>
+      </div>
+      <div class="search-wrap">
+        <label class="sr-only" for="searchInput">Search posts</label>
+        <input type="search" id="searchInput" placeholder="Search title, caption, hashtag...">
+      </div>
+    </div>
+    <div class="toolbar-row">
+      <div class="filter-group">
+        <label class="field-label" for="channelFilter">Channel</label>
+        <select id="channelFilter"></select>
+      </div>
+      <div class="filter-group">
+        <label class="field-label" for="statusFilter">Status</label>
+        <select id="statusFilter"></select>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <div class="data-actions">
+        <button type="button" id="setsBtn" class="btn">Hashtag sets</button>
+        <button type="button" id="exportCsvBtn" class="btn">Export CSV</button>
+        <button type="button" id="exportJsonBtn" class="btn">Backup JSON</button>
+        <button type="button" id="importJsonBtn" class="btn">Import JSON</button>
+        <button type="button" id="clearAllBtn" class="btn btn-danger-ghost">Clear all</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <section id="statsStrip" class="stats-strip" aria-label="Statistics for the visible month"></section>
+
+  <section id="monthView" aria-label="Month grid">
+    <h2 class="print-title" id="printTitle" aria-hidden="true"></h2>
+    <div id="monthGrid" class="month-grid"></div>
+  </section>
+
+  <section id="listView" aria-label="Post list" hidden>
+    <div id="listBody" class="list-body"></div>
+  </section>
+</main>
+
+<footer class="app-footer no-print">
+  <p><strong>Honest limits:</strong> this tool plans and organizes content only. It never auto-publishes, connects to no accounts, and stores your data only in this browser (localStorage). Use the JSON backup to move data between devices.</p>
+</footer>
+
+<!-- Editor modal -->
+<div class="modal-backdrop" id="editorBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-head">
+      <h2 id="editorTitle">New post</h2>
+      <button type="button" id="closeEditorBtn" class="icon-btn" aria-label="Close editor">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="sample-note" id="editorSampleNote" hidden>You are editing one of the preloaded sample posts.</p>
+    <form id="postForm">
+      <input type="hidden" id="postId">
+      <div class="form-row">
+        <div class="form-field">
+          <label for="postDate">Date</label>
+          <input type="date" id="postDate" required>
+        </div>
+        <div class="form-field">
+          <label for="postTime">Time</label>
+          <input type="time" id="postTime">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="postChannel">Channel</label>
+          <div class="channel-select-wrap">
+            <span id="channelDot" class="channel-dot" aria-hidden="true">IG</span>
+            <select id="postChannel"></select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="postStatus">Status</label>
+          <select id="postStatus"></select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="postTitle">Title / hook</label>
+        <input type="text" id="postTitle" placeholder="e.g. New year, new hair" maxlength="120">
+      </div>
+      <div class="form-field">
+        <label for="postCaption">Caption / body</label>
+        <textarea id="postCaption" rows="4" placeholder="Write the caption or script here..."></textarea>
+      </div>
+      <div class="form-field">
+        <label for="postHashtags">Hashtags</label>
+        <textarea id="postHashtags" rows="2" placeholder="#salon #coffeelover ..."></textarea>
+        <p class="field-hint">Tip: save reusable groups with "Hashtag sets", then insert them here.</p>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="postBestTime">Best-time note</label>
+          <input type="text" id="postBestTime" placeholder="e.g. publish between 7 and 9 pm">
+        </div>
+        <div class="form-field">
+          <label for="postNotes">Link / notes</label>
+          <input type="text" id="postNotes" placeholder="e.g. assets folder, shot list">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="deletePostBtn" class="btn btn-danger-ghost" hidden>Delete</button>
+        <span class="actions-spacer"></span>
+        <button type="button" id="cancelEditBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="copyPostBtn" class="btn">Copy caption + hashtags</button>
+        <button type="submit" class="btn btn-primary">Save post</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Hashtag sets modal -->
+<div class="modal-backdrop sets-layer" id="setsBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setsTitle">
+    <div class="modal-head">
+      <h2 id="setsTitle">Hashtag sets</h2>
+      <button type="button" id="closeSetsBtn" class="icon-btn" aria-label="Close hashtag sets">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="set-form">
+      <div class="form-field">
+        <label for="setName">Set name</label>
+        <input type="text" id="setName" placeholder="e.g. Salon local">
+      </div>
+      <div class="form-field">
+        <label for="setContent">Hashtags (space separated)</label>
+        <input type="text" id="setContent" placeholder="#salon #hairstylist #localbusiness">
+      </div>
+      <button type="button" id="saveSetBtn" class="btn btn-primary">Save set</button>
+    </div>
+    <div id="setsList" class="sets-list"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
